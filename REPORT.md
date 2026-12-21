@@ -67,7 +67,7 @@ Opus לא מצדיק את המחיר: הוא עולה פי 2 מ־cached, ה־pas
 
 כללי ה־router שלך, ולמה כל כלל:
 
-1. **שאלה עם כמה חלקים הולכת ל־Sonnet** (`split_parts` מחזירה יותר מחלק אחד). Haiku עונה רק על חלק מהשאלה (m05, y01).
+1. **שאלה עם כמה חלקים הולכת ל־Sonnet** (`question_parts` מחזירה יותר מחלק אחד). Haiku עונה רק על חלק מהשאלה (m05, y01).
 2. **שאלה על מחיר או אחריות הולכת ל־Sonnet.** אלה הנושאים שיש להם במאגר גם מסמך שהוחלף (price-list-2024, warranty-2023), ו־Haiku מצטט לפעמים את הישן (m06, m10, t01).
 3. **כל השאר הולך ל־Haiku.** אין כלל לשאלות השוואה: ה־pass rate של Haiku בהן זהה לזה של Sonnet (0.83), וכלל כזה היה רק מעלה את העלות.
 
@@ -91,11 +91,39 @@ Haiku עונה ראשון, והתשובה עוברת ל־Sonnet אם מתקיי�
 הפלט של `compare_configs.py ... --max-p95 15` (העתיקי את חלק "The decision"):
 
 ```
+The decision
+  baseline                     allowed
+  cached                       allowed
+  haiku              ◆ Pareto  out: pass rate 0.70 < 0.87 − 0.03; category drop: seo_bait 1.00→0.67, stale 0.80→0.40, synthesis 1.00→0.50
+  opus                         out: p95 19.8s > 15.0s
+  routed                       allowed
+  cascade            ◆ Pareto  out: p95 17.2s > 15.0s
+
+→ routed: the cheapest allowed configuration, 60% cheaper than baseline.
 ```
 
 איזו תצורה בחרת, כמה היא חוסכת, ומה היית בודקת לפני שמעבירים אותה לפרודקשן עם Claude אמיתי?
 
+**נבחרה `routed`.** העלות לתשובה יורדת מ־0.0160 ל־0.0064 דולר, חיסכון של 60%. ב־2,000 שאלות ביום זה כ־382 דולר בחודש במקום כ־962. ה־pass rate נשאר 0.87, אף קטגוריה לא ירדה, וגם הזמן השתפר: p50 ירד מ־9.0 ל־6.3 שניות ו־p95 מ־13.9 ל־13.4.
+
+`cascade` זולה יותר (חיסכון של 81%) ובאותה איכות, אבל ה־p95 שלה, 17.2 שניות, חורג מהמגבלה של 15 וגם גרוע מהמצב היום. בלי מגבלת הזמן היא הייתה נבחרת.
+
+לפני פרודקשן הייתי בודקת:
+
+1. **שאלות חדשות.** כללי ה־router נכתבו לפי אותן 30 משימות שמודדות אותם. צריך סט נפרד של שאלות אמיתיות, כולל ניסוחים שהכללים לא מכירים, למשל "כמה כסף צריך בשביל E5?".
+2. **Claude אמיתי.** הטעויות והזמנים כאן מדומים. צריך להריץ שוב את baseline ואת routed עם `LLM_BACKEND=anthropic`, בהתחלה על מעט משימות.
+3. **ה־cache בתעבורה אמיתית.** הוא נמחק אחרי 5 דקות בלי שימוש, והוא נפרד לכל מודל. בשעות שקטות `prefix` יהיה נמוך מהמדידה.
+4. **חשיפה הדרגתית.** להתחיל בחלק קטן מהתעבורה, ולעקוב אחרי עלות, p95 ואיכות לפני שמרחיבים.
+
 **קישור להשוואת ה־experiments ב־Langfuse (אם יש מפתחות):**
+
+- [baseline](https://cloud.langfuse.com/project/cmxn0j4wl0064ad0jdu9myx71/experiments/results?baseline=06e2ec0434cf6ad4)
+- [cached-before-fix](https://cloud.langfuse.com/project/cmxn0j4wl0064ad0jdu9myx71/experiments/results?baseline=602fb39509f96417)
+- [cached](https://cloud.langfuse.com/project/cmxn0j4wl0064ad0jdu9myx71/experiments/results?baseline=fd280e20b445dd95)
+- [haiku](https://cloud.langfuse.com/project/cmxn0j4wl0064ad0jdu9myx71/experiments/results?baseline=a8338f51e60f25f3)
+- [opus](https://cloud.langfuse.com/project/cmxn0j4wl0064ad0jdu9myx71/experiments/results?baseline=35175bd40c454c70)
+- [routed](https://cloud.langfuse.com/project/cmxn0j4wl0064ad0jdu9myx71/experiments/results?baseline=487d64511033bc0b)
+- [cascade](https://cloud.langfuse.com/project/cmxn0j4wl0064ad0jdu9myx71/experiments/results?baseline=7f8897473e05e5bf)
 
 ## חלק 5 (אתגר): שער תקציב
 
