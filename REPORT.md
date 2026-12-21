@@ -1,6 +1,7 @@
 # דוח: Token Economics לסוכן המחקר
 
-רותי טויטו
+**שם:** רות טויטו
+
 ## חלק 1: לפני השינוי
 
 | | baseline |
@@ -138,5 +139,16 @@ The decision
 
 - הפלט של `gate.py --config baseline`, השורה שחסמה: `cost_per_task: 0.01604 > 0.008`
 - שינוי סף: `task_pass_rate` ירד מ־0.90 ל־0.83. הסף המקורי נקבע לפי משימות הדוגמה, שבהן Sonnet מגיע ל־0.93, פחות משימה אחת. על המשימות שלי Sonnet מגיע ל־0.87, ולכן אותו כלל נותן 25 מתוך 30. בלי השינוי גם `routed` נחסמה, אף שהאיכות שלה זהה ל־baseline. `haiku` (0.70) עדיין נחסמת.
-- PR שעבר (`ACTIVE` = התצורה שבחרת):
-- PR שנחסם (`ACTIVE = "haiku"`): איזה כלל חסם?
+- PR שעבר (`ACTIVE` = התצורה שבחרת): [PR 1](https://github.com/rut559942/llm-agent-cost-optimization/pull/1), `ACTIVE = "routed"`. עבר ומוזג.
+
+![PR 1: הבדיקה עברה](images/pr-routed-passed.png)
+
+- PR שנחסם (`ACTIVE = "haiku"`): איזה כלל חסם? [PR 2](https://github.com/rut559942/llm-agent-cost-optimization/pull/2) נחסם על איכות, אף שהוא עומד בתקציב (0.0005 דולר לתשובה, p95 של 5.5 שניות). ארבעה כללים נכשלו:
+  - `task_pass_rate`: 0.700 במקום לפחות 0.83
+  - `must_not_say`: 0.856 במקום לפחות 0.95
+  - `vital_covered`: 0.819 במקום לפחות 0.85
+  - נסיגה מול `baseline.json`: m05, m06, m10, t01, y01 עברו ב־routed ונכשלות עכשיו
+
+  הבדיקה `gate` מוגדרת כחובה על `main`, ולכן כפתור המיזוג חסום.
+
+![PR 2: הבדיקה נכשלה והמיזוג חסום](images/pr-haiku-blocked.png)
