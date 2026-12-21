@@ -13,8 +13,8 @@ expected answer: in production there is none.
 """
 import re
 
-from research.corpus import corpus
-from research.llm import GAP, split_parts
+from research.corpus import corpus, tokens
+from research.llm import GAP, MODELS, STOP, split_parts
 from research.pricing import HAIKU, SONNET
 
 
@@ -23,11 +23,16 @@ from research.pricing import HAIKU, SONNET
 VERSIONED_TOPIC = re.compile(r"מחיר|אחריות|\bה?(?:עולה|עולים|עלה|עלות|דמי)\b")
 
 
+def question_parts(question: str) -> list[str]:
+    """split_parts, without splitting a number at its comma (30,000)."""
+    return split_parts(re.sub(r"(?<=\d),(?=\d)", "", question))
+
+
 def route(question: str) -> str:
     """Returns the model for this question: HAIKU for questions a small model handles well, SONNET otherwise.
     The rules come from the all-Haiku run: Haiku answers only one part of a multi-part question, and it sometimes
     cites a superseded document. On comparisons it did as well as Sonnet, so they have no rule."""
-    if len(split_parts(question)) > 1:
+    if len(question_parts(question)) > 1:
         return SONNET
     if VERSIONED_TOPIC.search(question):
         return SONNET
@@ -37,7 +42,23 @@ def route(question: str) -> str:
 def needs_escalation(result: dict) -> tuple[bool, str]:
     """After the cheap model answered: should the question run again on the stronger model?
     Returns (True/False, the reason). Used by the "cascade" configuration (step 3b)."""
-    # TODO: return (True, "why") when the answer looks unreliable. Ideas: a cited doc that was never fetched;
-    # a cited doc whose status is superseded (corpus().docs[doc_id].status); a question with several parts
-    # (split_parts) and fewer claims than parts. Otherwise (False, "").
+    question, cited = result["question"], [c["doc_id"] for c in result["citations"]]
+    answer = result["report"].partition("מקורות:")[0]
+    if not cited and GAP not in answer:
+        return True, "no citations"
+    for doc_id in cited:
+        doc = corpus().docs.get(doc_id)
+        if doc is None or doc_id not in result["fetched"]:
+            return True, f"cited but never opened: {doc_id}"
+        # an old document is fine when the question asks about its year ("לפי מחירון 2024")
+        years = re.findall(r"20\d\d", doc.title + doc_id)
+        if doc.status == "superseded" and not any(y in question for y in years):
+            return True, f"cited a superseded document: {doc_id}"
+    parts = question_parts(question)
+    if len(parts) > 1:      # counting claims is not enough: three claims may all answer the same part
+        answered = set(tokens(answer))
+        for part in parts:
+            keywords = set(tokens(part)) - STOP - MODELS
+            if keywords and not keywords & answered:
+                return True, f"no answer to: {part}"
     return False, ""
