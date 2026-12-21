@@ -1,7 +1,6 @@
 # דוח: Token Economics לסוכן המחקר
 
-**שם:**
-
+רותי טויטו
 ## חלק 1: לפני השינוי
 
 | | baseline |
@@ -125,8 +124,18 @@ The decision
 - [routed](https://cloud.langfuse.com/project/cmxn0j4wl0064ad0jdu9myx71/experiments/results?baseline=487d64511033bc0b)
 - [cascade](https://cloud.langfuse.com/project/cmxn0j4wl0064ad0jdu9myx71/experiments/results?baseline=7f8897473e05e5bf)
 
+הקישורים נפתחים רק למי שמחובר לפרויקט, ולכן מצורפים צילומי מסך.
+
+**השוואה מול baseline.** הסיכום ב־Langfuse מחושב על העמוד הראשון, 20 משימות מתוך 30, ולכן המספרים שונים מעט מהטבלאות למעלה. `cache_read_share` עלה מ־0 ל־0.64, והזמן הממוצע ב־routed ירד מ־9.15 ל־6.55 שניות.
+
+![השוואת baseline, cached ו־routed ב־Langfuse](images/langfuse-compare.png)
+
+**trace של משימה s04 ב־routed, על Haiku.** רואים שלוש קריאות למודל שעלותן עולה מקריאה לקריאה, ואת מזהה הריצה והשעה אחרי השאלה, ולא בתחילת ההנחיות.
+
+![trace של ריצה אחת ב־Langfuse](images/langfuse-trace.png)
+
 ## חלק 5 (אתגר): שער תקציב
 
-- הפלט של `gate.py --config baseline`, השורה שחסמה:
+- הפלט של `gate.py --config baseline`, השורה שחסמה: `cost_per_task: 0.01604 > 0.008`
 - PR שעבר (`ACTIVE` = התצורה שבחרת):
 - PR שנחסם (`ACTIVE = "haiku"`): איזה כלל חסם?
