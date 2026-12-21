@@ -43,12 +43,13 @@ def catalog() -> str:
 
 def header(run_id: str) -> str:
     """The line the logging team asked for: which run, and when."""
-    return f"מזהה ריצה: {run_id} · {datetime.now():%Y-%m-%d %H:%M:%S}\n\n"
+    return f"מזהה ריצה: {run_id} · {datetime.now():%Y-%m-%d %H:%M:%S}"
 
 
 def first_message(question: str, run_id: str) -> str:
-    """The first user message: the question (and, after step 2b, anything that changes from run to run)."""
-    return question
+    """The first user message: the question, then the header. Anything that changes from run to run belongs here,
+    after the cached prefix (tools + system prompt), and not in system_prompt."""
+    return f"{question}\n\n({header(run_id)})"
 
 
 PROMPTS = {
@@ -59,7 +60,8 @@ PROMPTS = {
 ACTIVE = "v4"
 
 
-def system_prompt(version: str, run_id: str = "") -> str:
+def system_prompt(version: str) -> str:
+    """Must be byte-for-byte the same in every run: it is the prefix that all runs read from the prompt cache."""
     if version not in PROMPTS:
         raise KeyError(f"no prompt version {version!r}. Known: {', '.join(PROMPTS)}")
-    return header(run_id) + PROMPTS[version]()
+    return PROMPTS[version]()

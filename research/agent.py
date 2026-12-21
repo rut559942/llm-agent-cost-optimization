@@ -67,7 +67,7 @@ def _attempt(question: str, model: str, cache: bool, prompt_version: str, seed, 
     clock = random.Random(_seed(question, prompt_version, seed, model, "clock")) if seed is not None else random.Random()
     run_id = f"{random.Random(_seed(question, seed, model, 'run')).getrandbits(32):08x}"
     llm = make_llm(backend, model, rng=rng, clock_rng=clock)
-    system = system_prompt(prompt_version, run_id)
+    system = system_prompt(prompt_version)
     messages: list[dict] = [{"role": "user", "content": first_message(question, run_id)}]
     fetched, searched, pages = [], [], {}
     cost, calls, report, seconds = 0.0, 0, "", 0.0
