@@ -7,7 +7,7 @@
   "groundedness": {"min": 0.80, "why": "Most claims must rest on a good source that the agent actually read."},
   "coverage": {"min": 0.85, "why": "Answers must contain the key facts, not only be careful."},
   "vital_covered": {"min": 0.85, "why": "A missing vital fact fails the answer, even when the average looks fine."},
-  "task_pass_rate": {"min": 0.90, "why": "The share of tasks that pass in most trials. Sonnet without routing reaches 0.93; a cheaper setup may lose at most one task."},
+  "task_pass_rate": {"min": 0.83, "why": "The share of tasks that pass in most trials. On our 30 tasks Sonnet without routing reaches 0.87 (26 of 30); a cheaper setup may lose at most one task, so 25 of 30. It was 0.90, set for the example tasks, where Sonnet reaches 0.93."},
   "perf": {
     "_about": "The challenge of lesson 5: the budget. Measured by the run itself (bench.py prints the same numbers).",
     "cost_per_task": {"max": 0.008, "why": "Half of what production costs today (0.016). The finance team's target for next quarter."},
