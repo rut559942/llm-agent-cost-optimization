@@ -18,14 +18,20 @@ from research.llm import GAP, split_parts
 from research.pricing import HAIKU, SONNET
 
 
+# Topics whose documents were replaced by a newer version (price-list-2024, warranty-2023). Whole words for the short
+# ones: "עולה" is also inside "פעולה", and "עלה" inside "הפעלה".
+VERSIONED_TOPIC = re.compile(r"מחיר|אחריות|\bה?(?:עולה|עולים|עלה|עלות|דמי)\b")
+
+
 def route(question: str) -> str:
     """Returns the model for this question: HAIKU for questions a small model handles well, SONNET otherwise.
-    Start by running the all-Haiku configuration (python bench.py --config haiku) and reading, per category,
-    where Haiku fails. Then write rules that send those questions to Sonnet. Look at the questions themselves
-    (evals/tasks.jsonl): what do the hard ones have in common?"""
-    # TODO: rules on the question's text. For example: a question with several parts (split_parts(question)
-    # returns more than one), or one that compares ("בין", "לעומת"...), goes to SONNET.
-    return SONNET
+    The rules come from the all-Haiku run: Haiku answers only one part of a multi-part question, and it sometimes
+    cites a superseded document. On comparisons it did as well as Sonnet, so they have no rule."""
+    if len(split_parts(question)) > 1:
+        return SONNET
+    if VERSIONED_TOPIC.search(question):
+        return SONNET
+    return HAIKU
 
 
 def needs_escalation(result: dict) -> tuple[bool, str]:
