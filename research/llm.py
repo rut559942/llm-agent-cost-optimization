@@ -40,9 +40,8 @@ def build_request(model: str, system: str, messages: list[dict], tools: list[dic
     The system prompt becomes a list of blocks, because cache_control sits on a block."""
     req = {"model": model, "max_tokens": 8000, "system": system, "messages": messages, "tools": tools}
     if cache:
-        # TODO: (1) req["system"] as a list with one text block that carries "cache_control": {"type": "ephemeral"}
-        #       (2) a top-level req["cache_control"] = {"type": "ephemeral"}
-        pass
+        req["system"] = [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
+        req["cache_control"] = {"type": "ephemeral"}
     return req
 
 
